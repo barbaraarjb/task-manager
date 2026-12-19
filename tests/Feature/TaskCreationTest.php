@@ -34,7 +34,7 @@ it('creates a pending task owned by the authenticated user', function () {
             'status' => 'completed',
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('tasks.create'));
+        ->assertRedirect(route('tasks.index'));
 
     $task = Task::sole();
 

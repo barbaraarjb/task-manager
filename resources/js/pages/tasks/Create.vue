@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
 import TaskController from '@/actions/App/Http/Controllers/TaskController';
 import DateInput from '@/components/DateInput.vue';
 import Heading from '@/components/Heading.vue';
@@ -27,8 +26,6 @@ defineOptions({
         ],
     },
 });
-
-const dateInputKey = ref(0);
 </script>
 
 <template>
@@ -43,8 +40,6 @@ const dateInputKey = ref(0);
         <Form
             v-bind="TaskController.store.form()"
             class="space-y-6"
-            reset-on-success
-            @success="dateInputKey++"
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
@@ -89,7 +84,7 @@ const dateInputKey = ref(0);
 
             <div class="grid gap-2">
                 <Label for="due_date">Data de vencimento</Label>
-                <DateInput id="due_date" :key="dateInputKey" name="due_date" />
+                <DateInput id="due_date" name="due_date" />
                 <InputError :message="errors.due_date" />
             </div>
 
