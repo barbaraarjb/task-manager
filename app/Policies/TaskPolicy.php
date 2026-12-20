@@ -8,6 +8,11 @@ use Illuminate\Auth\Access\Response;
 
 class TaskPolicy
 {
+    public function view(User $user, Task $task): Response
+    {
+        return $this->ownership($user, $task);
+    }
+
     public function update(User $user, Task $task): Response
     {
         return $this->ownership($user, $task);

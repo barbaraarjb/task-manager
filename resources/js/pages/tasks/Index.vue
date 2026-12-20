@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
-import TaskController from '@/actions/App/Http/Controllers/TaskController';
+import { Head, Link } from '@inertiajs/vue3';
+import CompleteTaskButton from '@/components/CompleteTaskButton.vue';
 import DeleteTaskButton from '@/components/DeleteTaskButton.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { create, edit, index } from '@/routes/tasks';
+import { formatDate, priorityLabels, statusLabels } from '@/lib/task';
+import { create, edit, index, show } from '@/routes/tasks';
 import type { Task } from '@/types';
 
 defineProps<{
@@ -28,21 +29,6 @@ defineOptions({
         ],
     },
 });
-
-const statusLabels: Record<Task['status'], string> = {
-    pending: 'Pendente',
-    in_progress: 'Em andamento',
-    completed: 'Concluída',
-};
-
-const priorityLabels: Record<Task['priority'], string> = {
-    low: 'Baixa',
-    medium: 'Média',
-    high: 'Alta',
-};
-
-const formatDate = (date: string): string =>
-    date.split('-').reverse().join('/');
 </script>
 
 <template>
@@ -67,7 +53,11 @@ const formatDate = (date: string): string =>
                 class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div class="min-w-0 space-y-1">
-                    <p class="font-medium break-words">{{ task.title }}</p>
+                    <p class="font-medium break-words">
+                        <Link :href="show(task.id)" class="hover:underline">
+                            {{ task.title }}
+                        </Link>
+                    </p>
                     <p
                         v-if="task.description"
                         class="line-clamp-2 text-sm break-words text-muted-foreground"
@@ -88,21 +78,10 @@ const formatDate = (date: string): string =>
                     <Badge variant="outline">
                         Prioridade {{ priorityLabels[task.priority] }}
                     </Badge>
-                    <Form
+                    <CompleteTaskButton
                         v-if="task.status !== 'completed'"
-                        v-bind="TaskController.complete.form(task.id)"
-                        :options="{ preserveScroll: true }"
-                        v-slot="{ processing }"
-                    >
-                        <Button
-                            type="submit"
-                            variant="ghost"
-                            size="sm"
-                            :disabled="processing"
-                        >
-                            Concluir
-                        </Button>
-                    </Form>
+                        :task="task"
+                    />
                     <Button variant="ghost" size="sm" as-child>
                         <Link :href="edit(task.id)">Editar</Link>
                     </Button>

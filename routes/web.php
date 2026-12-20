@@ -11,6 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'index',
         'create',
         'store',
+        'show',
         'edit',
         'update',
         'destroy',

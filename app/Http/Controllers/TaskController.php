@@ -39,6 +39,17 @@ class TaskController extends Controller
         return to_route('tasks.index');
     }
 
+    public function show(Task $task): Response
+    {
+        Gate::authorize('view', $task);
+
+        return Inertia::render('tasks/Show', ['task' => [
+            ...$this->taskData($task),
+            'created_at' => $task->created_at?->toIso8601String(),
+            'completed_at' => $task->completed_at?->toIso8601String(),
+        ]]);
+    }
+
     public function edit(Task $task): Response
     {
         Gate::authorize('update', $task);
