@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Enums\TaskStatus;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use App\Models\Category;
 use App\Models\Task;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,6 +21,7 @@ class TaskController extends Controller
     public function index(Request $request): Response
     {
         $tasks = $request->user()->tasks()
+            ->with('categories')
             ->latest()
             ->latest('id')
             ->paginate(15)
@@ -25,14 +30,17 @@ class TaskController extends Controller
         return Inertia::render('tasks/Index', ['tasks' => $tasks]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('tasks/Create');
+        return Inertia::render('tasks/Create', ['categories' => $this->categoryOptions($request->user())]);
     }
 
     public function store(StoreTaskRequest $request): RedirectResponse
     {
-        $request->user()->tasks()->create($request->validated());
+        DB::transaction(function () use ($request): void {
+            $task = $request->user()->tasks()->create($request->safe()->except('categories'));
+            $task->categories()->sync($request->validated('categories', []));
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Task created.')]);
 
@@ -50,21 +58,28 @@ class TaskController extends Controller
         ]]);
     }
 
-    public function edit(Task $task): Response
+    public function edit(Request $request, Task $task): Response
     {
         Gate::authorize('update', $task);
 
-        return Inertia::render('tasks/Edit', ['task' => $this->taskData($task)]);
+        return Inertia::render('tasks/Edit', [
+            'task' => $this->taskData($task),
+            'categories' => $this->categoryOptions($request->user()),
+        ]);
     }
 
     public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
     {
-        $task->fill($request->safe()->except('status'));
+        $task->fill($request->safe()->except(['status', 'categories']));
         $task->status = $request->enum('status', TaskStatus::class);
         $task->completed_at = $task->status === TaskStatus::Completed
             ? $task->completed_at ?? now()
             : null;
-        $task->save();
+
+        DB::transaction(function () use ($request, $task): void {
+            $task->save();
+            $task->categories()->sync($request->validated('categories', []));
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Task updated.')]);
 
@@ -96,7 +111,7 @@ class TaskController extends Controller
     }
 
     /**
-     * @return array{id: int, title: string, description: string|null, status: string, priority: string, due_date: string|null}
+     * @return array{id: int, title: string, description: string|null, status: string, priority: string, due_date: string|null, categories: array<int, array<string, mixed>>}
      */
     private function taskData(Task $task): array
     {
@@ -107,6 +122,19 @@ class TaskController extends Controller
             'status' => $task->status->value,
             'priority' => $task->priority->value,
             'due_date' => $task->due_date?->toDateString(),
+            'categories' => $task->categories
+                ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+                ->map(fn (Category $category): array => $category->only(['id', 'name']))
+                ->values()
+                ->all(),
         ];
+    }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    private function categoryOptions(User $user): Collection
+    {
+        return $user->categories()->orderBy('name')->get(['id', 'name']);
     }
 }

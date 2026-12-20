@@ -3,6 +3,7 @@
 namespace App\Concerns;
 
 use App\Enums\TaskPriority;
+use App\Models\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,12 @@ trait TaskValidationRules
             'description' => ['nullable', 'string', 'max:5000'],
             'priority' => ['required', Rule::enum(TaskPriority::class)],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            'categories' => ['array'],
+            'categories.*' => [
+                'integer',
+                'distinct',
+                Rule::exists(Category::class, 'id')->where('user_id', $this->user()->id),
+            ],
         ];
     }
 }

@@ -167,6 +167,8 @@ return [
         'priority' => 'prioridade',
         'status' => 'status',
         'due_date' => 'data de vencimento',
+        'categories' => 'categorias',
+        'categories.*' => 'categoria',
         'code' => 'código',
         'recovery_code' => 'código de recuperação',
     ],

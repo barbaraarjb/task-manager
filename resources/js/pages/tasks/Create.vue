@@ -5,6 +5,11 @@ import Heading from '@/components/Heading.vue';
 import TaskFormFields from '@/components/TaskFormFields.vue';
 import { Button } from '@/components/ui/button';
 import { create } from '@/routes/tasks';
+import type { Category } from '@/types';
+
+defineProps<{
+    categories: Category[];
+}>();
 
 defineOptions({
     layout: {
@@ -32,7 +37,7 @@ defineOptions({
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
-            <TaskFormFields :errors="errors" />
+            <TaskFormFields :categories="categories" :errors="errors" />
 
             <Button :disabled="processing">Criar tarefa</Button>
         </Form>

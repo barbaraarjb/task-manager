@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import CategoryBadge from '@/components/CategoryBadge.vue';
 import DateInput from '@/components/DateInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
@@ -10,10 +12,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { Task } from '@/types';
+import { index as categoriesIndex } from '@/routes/categories';
+import type { Category, Task } from '@/types';
 
 defineProps<{
     errors: Record<string, string>;
+    categories: Category[];
     task?: Task;
 }>();
 </script>
@@ -71,6 +75,44 @@ defineProps<{
             />
             <InputError :message="errors.due_date" />
         </div>
+
+        <fieldset class="grid gap-2">
+            <legend class="mb-2 text-sm font-medium">Categorias</legend>
+            <div v-if="categories.length" class="flex flex-wrap gap-3">
+                <label
+                    v-for="category in categories"
+                    :key="category.id"
+                    class="flex max-w-full cursor-pointer items-center gap-2"
+                >
+                    <input
+                        type="checkbox"
+                        name="categories[]"
+                        class="size-4 accent-primary"
+                        :value="category.id"
+                        :defaultChecked.prop="
+                            task?.categories.some(
+                                (selected) => selected.id === category.id,
+                            ) ?? false
+                        "
+                    />
+                    <CategoryBadge :category="category" />
+                </label>
+            </div>
+            <p v-else class="text-sm text-muted-foreground">
+                Nenhuma categoria cadastrada.
+                <Link :href="categoriesIndex()" class="underline">
+                    Criar categorias
+                </Link>
+            </p>
+            <InputError
+                :message="
+                    errors.categories ??
+                    Object.entries(errors).find(([key]) =>
+                        key.startsWith('categories.'),
+                    )?.[1]
+                "
+            />
+        </fieldset>
 
         <div v-if="task" class="grid gap-2">
             <Label for="status">Status</Label>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'destroy',
     ]);
     Route::patch('tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+    Route::resource('categories', CategoryController::class)->only([
+        'index',
+        'store',
+        'destroy',
+    ]);
 });
 
 require __DIR__.'/settings.php';

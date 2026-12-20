@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     ListTodo,
     SquarePlus,
+    Tags,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -21,6 +22,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as categoriesIndex } from '@/routes/categories';
 import { create as createTask, index as tasksIndex } from '@/routes/tasks';
 import type { NavItem } from '@/types';
 
@@ -39,6 +41,11 @@ const mainNavItems: NavItem[] = [
         title: 'Nova tarefa',
         href: createTask(),
         icon: SquarePlus,
+    },
+    {
+        title: 'Categorias',
+        href: categoriesIndex(),
+        icon: Tags,
     },
 ];
 

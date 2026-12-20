@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import CategoryBadge from '@/components/CategoryBadge.vue';
 import CompleteTaskButton from '@/components/CompleteTaskButton.vue';
 import DeleteTaskButton from '@/components/DeleteTaskButton.vue';
 import Heading from '@/components/Heading.vue';
@@ -53,6 +54,11 @@ defineOptions({
                 <Badge variant="outline">
                     Prioridade {{ priorityLabels[task.priority] }}
                 </Badge>
+                <CategoryBadge
+                    v-for="category in task.categories"
+                    :key="category.id"
+                    :category="category"
+                />
             </div>
 
             <p class="text-sm break-words whitespace-pre-line">

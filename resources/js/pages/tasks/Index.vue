@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import CategoryBadge from '@/components/CategoryBadge.vue';
 import CompleteTaskButton from '@/components/CompleteTaskButton.vue';
 import DeleteTaskButton from '@/components/DeleteTaskButton.vue';
 import Heading from '@/components/Heading.vue';
@@ -58,6 +59,16 @@ defineOptions({
                             {{ task.title }}
                         </Link>
                     </p>
+                    <div
+                        v-if="task.categories.length"
+                        class="flex flex-wrap gap-1"
+                    >
+                        <CategoryBadge
+                            v-for="category in task.categories"
+                            :key="category.id"
+                            :category="category"
+                        />
+                    </div>
                     <p
                         v-if="task.description"
                         class="line-clamp-2 text-sm break-words text-muted-foreground"

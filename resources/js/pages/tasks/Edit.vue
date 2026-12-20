@@ -5,10 +5,11 @@ import Heading from '@/components/Heading.vue';
 import TaskFormFields from '@/components/TaskFormFields.vue';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/tasks';
-import type { Task } from '@/types';
+import type { Category, Task } from '@/types';
 
 defineProps<{
     task: Task;
+    categories: Category[];
 }>();
 
 defineOptions({
@@ -41,7 +42,11 @@ defineOptions({
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
-            <TaskFormFields :task="task" :errors="errors" />
+            <TaskFormFields
+                :task="task"
+                :categories="categories"
+                :errors="errors"
+            />
 
             <div class="flex gap-2">
                 <Button :disabled="processing">Salvar</Button>
