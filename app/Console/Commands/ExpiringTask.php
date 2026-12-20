@@ -21,6 +21,9 @@ class ExpiringTask extends Command
         $this->notifyUsers($this->getUsersWithExpiringTasks());
     }
 
+    /**
+     * @param  Collection<int, User>  $usersWithExpiringTasks
+     */
     private function notifyUsers(Collection $usersWithExpiringTasks): void
     {
         foreach ($usersWithExpiringTasks as $userWithExpiringTasks) {
@@ -28,6 +31,9 @@ class ExpiringTask extends Command
         }
     }
 
+    /**
+     * @return Collection<int, User>
+     */
     private function getUsersWithExpiringTasks(): Collection
     {
         return User::query()
