@@ -1,10 +1,17 @@
 <script setup lang="ts">
+import { parseDate } from '@internationalized/date';
 import { DateFieldInput, DateFieldRoot } from 'reka-ui';
 
-defineProps<{
+const props = defineProps<{
     id: string;
     name: string;
+    /** ISO date (yyyy-mm-dd) */
+    defaultValue?: string | null;
 }>();
+
+const initialDate = props.defaultValue
+    ? parseDate(props.defaultValue)
+    : undefined;
 </script>
 
 <template>
@@ -13,6 +20,7 @@ defineProps<{
         :id="id"
         v-slot="{ segments }"
         :name="name"
+        :default-value="initialDate"
         locale="pt-BR"
         class="flex h-9 w-full items-center rounded-md border border-input bg-transparent px-3 text-base shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 md:text-sm dark:bg-input/30"
     >

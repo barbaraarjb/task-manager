@@ -7,7 +7,13 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
-    Route::resource('tasks', TaskController::class)->only(['index', 'create', 'store']);
+    Route::resource('tasks', TaskController::class)->only([
+        'index',
+        'create',
+        'store',
+        'edit',
+        'update',
+    ]);
 });
 
 require __DIR__.'/settings.php';

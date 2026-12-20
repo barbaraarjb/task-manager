@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskStatus;
 use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,14 +20,7 @@ class TaskController extends Controller
             ->latest()
             ->latest('id')
             ->paginate(15)
-            ->through(fn (Task $task): array => [
-                'id' => $task->id,
-                'title' => $task->title,
-                'description' => $task->description,
-                'status' => $task->status->value,
-                'priority' => $task->priority->value,
-                'due_date' => $task->due_date?->toDateString(),
-            ]);
+            ->through(fn (Task $task): array => $this->taskData($task));
 
         return Inertia::render('tasks/Index', ['tasks' => $tasks]);
     }
@@ -41,5 +37,41 @@ class TaskController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Task created.')]);
 
         return to_route('tasks.index');
+    }
+
+    public function edit(Task $task): Response
+    {
+        Gate::authorize('update', $task);
+
+        return Inertia::render('tasks/Edit', ['task' => $this->taskData($task)]);
+    }
+
+    public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
+    {
+        $task->fill($request->safe()->except('status'));
+        $task->status = $request->enum('status', TaskStatus::class);
+        $task->completed_at = $task->status === TaskStatus::Completed
+            ? $task->completed_at ?? now()
+            : null;
+        $task->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task updated.')]);
+
+        return to_route('tasks.index');
+    }
+
+    /**
+     * @return array{id: int, title: string, description: string|null, status: string, priority: string, due_date: string|null}
+     */
+    private function taskData(Task $task): array
+    {
+        return [
+            'id' => $task->id,
+            'title' => $task->title,
+            'description' => $task->description,
+            'status' => $task->status->value,
+            'priority' => $task->priority->value,
+            'due_date' => $task->due_date?->toDateString(),
+        ];
     }
 }

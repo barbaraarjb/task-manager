@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { create, index } from '@/routes/tasks';
+import { create, edit, index } from '@/routes/tasks';
 import type { Task } from '@/types';
 
 defineProps<{
@@ -79,13 +79,16 @@ const formatDate = (date: string): string =>
                         Vence em {{ formatDate(task.due_date) }}
                     </p>
                 </div>
-                <div class="flex shrink-0 gap-2">
+                <div class="flex shrink-0 items-center gap-2">
                     <Badge variant="secondary">
                         {{ statusLabels[task.status] }}
                     </Badge>
                     <Badge variant="outline">
                         Prioridade {{ priorityLabels[task.priority] }}
                     </Badge>
+                    <Button variant="ghost" size="sm" as-child>
+                        <Link :href="edit(task.id)">Editar</Link>
+                    </Button>
                 </div>
             </li>
         </ul>

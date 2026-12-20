@@ -165,6 +165,7 @@ return [
         'title' => 'título',
         'description' => 'descrição',
         'priority' => 'prioridade',
+        'status' => 'status',
         'due_date' => 'data de vencimento',
         'code' => 'código',
         'recovery_code' => 'código de recuperação',
