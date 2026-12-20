@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import TaskController from '@/actions/App/Http/Controllers/TaskController';
 import DeleteTaskButton from '@/components/DeleteTaskButton.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
@@ -80,13 +81,28 @@ const formatDate = (date: string): string =>
                         Vence em {{ formatDate(task.due_date) }}
                     </p>
                 </div>
-                <div class="flex shrink-0 items-center gap-2">
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
                     <Badge variant="secondary">
                         {{ statusLabels[task.status] }}
                     </Badge>
                     <Badge variant="outline">
                         Prioridade {{ priorityLabels[task.priority] }}
                     </Badge>
+                    <Form
+                        v-if="task.status !== 'completed'"
+                        v-bind="TaskController.complete.form(task.id)"
+                        :options="{ preserveScroll: true }"
+                        v-slot="{ processing }"
+                    >
+                        <Button
+                            type="submit"
+                            variant="ghost"
+                            size="sm"
+                            :disabled="processing"
+                        >
+                            Concluir
+                        </Button>
+                    </Form>
                     <Button variant="ghost" size="sm" as-child>
                         <Link :href="edit(task.id)">Editar</Link>
                     </Button>

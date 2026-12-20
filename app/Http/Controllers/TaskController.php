@@ -60,6 +60,19 @@ class TaskController extends Controller
         return to_route('tasks.index');
     }
 
+    public function complete(Task $task): RedirectResponse
+    {
+        Gate::authorize('update', $task);
+
+        $task->status = TaskStatus::Completed;
+        $task->completed_at ??= now();
+        $task->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task completed.')]);
+
+        return back();
+    }
+
     public function destroy(Task $task): RedirectResponse
     {
         Gate::authorize('delete', $task);
