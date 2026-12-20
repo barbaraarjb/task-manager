@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'store',
         'edit',
         'update',
+        'destroy',
     ]);
 });
 

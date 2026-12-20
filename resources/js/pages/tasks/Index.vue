@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import DeleteTaskButton from '@/components/DeleteTaskButton.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -89,6 +90,7 @@ const formatDate = (date: string): string =>
                     <Button variant="ghost" size="sm" as-child>
                         <Link :href="edit(task.id)">Editar</Link>
                     </Button>
+                    <DeleteTaskButton :task="task" />
                 </div>
             </li>
         </ul>

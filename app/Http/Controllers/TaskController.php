@@ -60,6 +60,17 @@ class TaskController extends Controller
         return to_route('tasks.index');
     }
 
+    public function destroy(Task $task): RedirectResponse
+    {
+        Gate::authorize('delete', $task);
+
+        $task->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task deleted.')]);
+
+        return to_route('tasks.index');
+    }
+
     /**
      * @return array{id: int, title: string, description: string|null, status: string, priority: string, due_date: string|null}
      */
