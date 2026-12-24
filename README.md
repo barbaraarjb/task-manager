@@ -40,37 +40,37 @@ Ainda **serão implementados no futuro**:
 
 1. Instale as dependências e gere o `.env`:
 
-   ```bash
-   composer install
-   cp .env.example .env
-   php artisan key:generate
-   npm install
-   ```
+    ```bash
+    composer install
+    cp .env.example .env
+    php artisan key:generate
+    npm install
+    ```
 
 2. Crie um banco de dados MySQL (o padrão é `taskmanager`) e ajuste as credenciais no `.env`:
 
-   ```dotenv
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=taskmanager
-   DB_USERNAME=seu_usuario
-   DB_PASSWORD=sua_senha
-   ```
+    ```dotenv
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=taskmanager
+    DB_USERNAME=seu_usuario
+    DB_PASSWORD=sua_senha
+    ```
 
 3. Execute as migrations:
 
-   ```bash
-   php artisan migrate
-   ```
+    ```bash
+    php artisan migrate
+    ```
 
 4. Inicie o ambiente de desenvolvimento (servidor, fila e Vite):
 
-   ```bash
-   composer run dev
-   ```
+    ```bash
+    composer run dev
+    ```
 
-   Depois acesse a URL exibida no terminal (normalmente `http://localhost:8000`) e crie uma conta.
+    Depois acesse a URL exibida no terminal (normalmente `http://localhost:8000`) e crie uma conta.
 
 Alternativamente, `composer run setup` executa a instalação, a geração da chave, as migrations e o build do frontend de uma só vez (requer o `.env` com o banco já configurado).
 
