@@ -74,6 +74,24 @@ Ainda **serão implementados no futuro**:
 
 Alternativamente, `composer run setup` executa a instalação, a geração da chave, as migrations e o build do frontend de uma só vez (requer o `.env` com o banco já configurado).
 
+### Verificação de e-mail no cadastro
+
+As rotas da aplicação exigem e-mail verificado. Depois de criar a conta, é preciso abrir o link de verificação enviado por e-mail. Como o padrão é `MAIL_MAILER=log`, nenhum e-mail é realmente entregue: o conteúdo, incluindo o link de verificação, fica no log da aplicação.
+
+Para acessá-lo, em outro terminal:
+
+```bash
+php artisan pail
+```
+
+ou, se preferir:
+
+```bash
+tail -f storage/logs/laravel.log
+```
+
+Cadastre-se na aplicação, localize no log o e-mail de verificação, copie a URL completa (`http://.../email/verify/...`) e abra no navegador. O mesmo vale para o e-mail de recuperação de senha e para os lembretes de tarefas.
+
 ### Lembretes por e-mail
 
 Os lembretes são enviados pelo comando:
