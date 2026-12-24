@@ -78,29 +78,13 @@ Alternativamente, `composer run setup` executa a instalação, a geração da ch
 
 As rotas da aplicação exigem e-mail verificado. Depois de criar a conta, é preciso abrir o link de verificação enviado por e-mail. Como o padrão é `MAIL_MAILER=log`, nenhum e-mail é realmente entregue: o conteúdo, incluindo o link de verificação, fica no log da aplicação.
 
-Para acessá-lo, em outro terminal:
+Como o e-mail é gravado inteiro (em HTML), o link fica no meio do log e o `&` aparece como `&amp;`. Para extrair a URL de verificação mais recente já corrigida, rode:
 
 ```bash
-php artisan pail
+grep -o 'http[^ "<>]*email/verify[^ "<>]*' storage/logs/laravel.log | tail -1 | sed 's/&amp;/\&/g'
 ```
 
-ou, se preferir:
-
-```bash
-tail -f storage/logs/laravel.log
-```
-
-Cadastre-se na aplicação, localize no log o e-mail de verificação, copie a URL completa (`http://.../email/verify/...`) e abra no navegador. O mesmo vale para o e-mail de recuperação de senha e para os lembretes de tarefas.
-
-### Lembretes por e-mail
-
-Os lembretes são enviados pelo comando:
-
-```bash
-php artisan app:expiring-task
-```
-
-Ele notifica cada usuário que tem tarefas não concluídas com vencimento no dia atual. O comando ainda não está agendado, então precisa ser executado manualmente ou por um cron/scheduler do ambiente. Por padrão `MAIL_MAILER=log`, ou seja, os e-mails são gravados em `storage/logs/laravel.log` em vez de enviados.
+Copie a URL exibida (`http://.../email/verify/...`) e abra no navegador. O mesmo vale para o e-mail de recuperação de senha (troque `email/verify` por `reset-password`) e para os lembretes de tarefas.
 
 ## Testes e qualidade de código
 
